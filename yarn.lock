@@ -501,68 +501,47 @@
   dependencies:
     defer-to-connect "^2.0.1"
 
-"@tornado/anonymity-mining@^2.1.5":
+"@tornado/anonymity-mining@git+https://github.com/tornadosto/anonymity-mining.git#e7b2e0a24760f30571e1d8190a39263148d54e1c":
   version "2.1.5"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Fanonymity-mining/-/2.1.5/anonymity-mining-2.1.5.tgz#3cff12798eef18c4fd6e2b0be12153ade44fdb08"
-  integrity sha512-WYvORNwCChBCJnRzbMk5vL2TuJbAs8vdfXpJJC9DDZ5Rg20eCNQzWfbf9UNm+VZuRGHrFz20iUuMUefGpizXnQ==
+  resolved "git+https://github.com/tornadosto/anonymity-mining.git#e7b2e0a24760f30571e1d8190a39263148d54e1c"
   dependencies:
-    "@tornado/circomlib" "^0.0.21"
-    "@tornado/fixed-merkle-tree" "0.3.4"
-    "@tornado/snarkjs" "0.1.20"
-    "@tornado/trees" "^0.0.11"
-    "@tornado/websnark" "^0.0.4"
+    "@tornado/circomlib" "git+https://github.com/tornadosto/circomlib.git#18f959b72230621a0a528af49c4d8acb43135f2a"
+    "@tornado/fixed-merkle-tree" "git+https://github.com/tornadosto/fixed-merkle-tree.git#fc274ec368301859edbec9a6defdd7da86fadd7a"
+    "@tornado/snarkjs" "git+https://github.com/tornadosto/snarkjs.git#f56b75107f09d99aa99726b054f4b170f4b8abdd"
+    "@tornado/trees" "git+https://github.com/tornadosto/tornado-trees.git#027d48749eaaecaec40bd743a1536b7e429517af"
+    "@tornado/websnark" "git+https://github.com/tornadosto/websnark.git#279fbcb2be5ebcf49f3c156fe104570d33344463"
     decimal.js "^10.2.0"
     eth-sig-util "^2.5.3"
     web3 "^1.2.11"
 
-"@tornado/circomlib@0.0.21", "@tornado/circomlib@^0.0.21":
+"@tornado/circomlib@git+https://github.com/tornadosto/circomlib.git#18f959b72230621a0a528af49c4d8acb43135f2a":
   version "0.0.21"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Fcircomlib/-/0.0.21/circomlib-0.0.21.tgz#fb7a502aa32bcb2b23205a05877d1cd030c41b19"
-  integrity sha512-CFaqfgoWZBdD9xZurVOEalWKEVn/NzsT63W/VLGFRbmAUTYJ1vING9LjC0ZXBvec8vzyYquIkvNRdx6axFdJ5g==
+  resolved "git+https://github.com/tornadosto/circomlib.git#18f959b72230621a0a528af49c4d8acb43135f2a"
   dependencies:
-    "@tornado/snarkjs" "0.1.20"
+    "@tornado/snarkjs" "git+https://github.com/tornadosto/snarkjs.git#f56b75107f09d99aa99726b054f4b170f4b8abdd"
     blake-hash "^1.1.0"
     blake2b "^2.1.3"
     typedarray-to-buffer "^3.1.5"
     web3 "^1.2.11"
 
-"@tornado/fixed-merkle-tree@0.3.4":
-  version "0.3.4"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Ffixed-merkle-tree/-/0.3.4/fixed-merkle-tree-0.3.4.tgz#16e057ab77ec99949df182a3bed03bee867c9dad"
-  integrity sha512-HMD2SVMP3G7f7nHkBMC48q8VJNI2t/ZFImzKewNUr6lQ+qyXYP32Ft6ICAeaOjoBAeIU76kfg/ZowED4Iu8iZg==
+"@tornado/fixed-merkle-tree@git+https://github.com/tornadosto/fixed-merkle-tree.git#fc274ec368301859edbec9a6defdd7da86fadd7a":
+  version "0.6.1"
+  resolved "git+https://github.com/tornadosto/fixed-merkle-tree.git#fc274ec368301859edbec9a6defdd7da86fadd7a"
   dependencies:
-    "@tornado/circomlib" "^0.0.21"
-    "@tornado/snarkjs" "^0.1.20"
+    "@tornado/circomlib" "git+https://github.com/tornadosto/circomlib.git#18f959b72230621a0a528af49c4d8acb43135f2a"
+    "@tornado/snarkjs" "git+https://github.com/tornadosto/snarkjs.git#f56b75107f09d99aa99726b054f4b170f4b8abdd"
 
-"@tornado/fixed-merkle-tree@^0.4":
-  version "0.4.0"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Ffixed-merkle-tree/-/0.4.0/fixed-merkle-tree-0.4.0.tgz#2cc4e02e69fd5d91cb18d97ad35e480bb29f8bfa"
-  integrity sha512-FNO0UGacuw8gB0mY4bekfWamUb/YD7i7q4D5Jcbo+LnNdGnrJv6LK7aWO21dp54z3qAQum0es4Y4kcIw5oVIHg==
-  dependencies:
-    "@tornado/circomlib" "^0.0.21"
-    "@tornado/snarkjs" "^0.1.20"
-
-"@tornado/fixed-merkle-tree@^0.5.0":
-  version "0.5.1"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Ffixed-merkle-tree/-/0.5.1/fixed-merkle-tree-0.5.1.tgz#bda51bc964a8ed86ce9735f49d1efe1f32595140"
-  integrity sha512-aMbCrnHLnvGWSr54/oT4IUg7106+F/55APn2uMhEeg0rQk5PXXRgzzqvHgBqyjRpMibKzOT7m7G8SMMVMpXFFg==
-  dependencies:
-    "@tornado/circomlib" "0.0.21"
-    "@tornado/snarkjs" "0.1.20"
-
-"@tornado/gas-price-oracle@^0.5.3":
+"@tornado/gas-price-oracle@git+https://github.com/tornadosto/gas-price-oracle.git#b60003199df1e5a93eb5c01975ce2e8adfc63bdc":
   version "0.5.3"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Fgas-price-oracle/-/0.5.3/gas-price-oracle-0.5.3.tgz#fb5423dddee2f52edbc16174c5ddce90bea5413d"
-  integrity sha512-LpVfPiPIz3FOmJdiqJf/yoeO5n9/Pd5jgtdY+6hB9lNW0AiWhylhpScojICViS+3OL9QC8CoTlgr+kbfGeO9pQ==
+  resolved "git+https://github.com/tornadosto/gas-price-oracle.git#b60003199df1e5a93eb5c01975ce2e8adfc63bdc"
   dependencies:
     axios "^0.21.2"
     bignumber.js "^9.0.0"
     node-cache "^5.1.2"
 
-"@tornado/snarkjs@0.1.20", "@tornado/snarkjs@^0.1.20":
+"@tornado/snarkjs@git+https://github.com/tornadosto/snarkjs.git#f56b75107f09d99aa99726b054f4b170f4b8abdd":
   version "0.1.20"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Fsnarkjs/-/0.1.20/snarkjs-0.1.20.tgz#d7610cd3c8dc10598da7dc3e40e5d7470c3aa8c7"
-  integrity sha512-mn+ePoQjqOHyDyK8AMy8SXYqNSxJWVswWVmMYvuc75/9bBtJ7SNtwrTByxmfWjrf4S3BM3IrGfHqBHEXY6gR4Q==
+  resolved "git+https://github.com/tornadosto/snarkjs.git#f56b75107f09d99aa99726b054f4b170f4b8abdd"
   dependencies:
     big-integer "^1.6.43"
     chai "^4.2.0"
@@ -571,36 +550,28 @@
     keccak "^2.0.0"
     yargs "^12.0.5"
 
-"@tornado/tornado-config@^1":
-  version "1.0.8"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Ftornado-config/-/1.0.8/tornado-config-1.0.8.tgz#f592c2ea5e382e0b945d6ae1fd09354975ca3087"
-  integrity sha512-1CakJyl1u/3pYzfg5hHmrcU9Pm38iDGEJ1k27yH4or2LTPASYWJduZmbp35TMtZ4+EP8prJzOsqVYn+rzEHecg==
-
-"@tornado/tornado-config@^2.0.0":
+"@tornado/tornado-config@git+https://github.com/tornadosto/tornado-config.git#5f976cf4f6045c407a4d191e6a51905955845e4e":
   version "2.0.0"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Ftornado-config/-/2.0.0/tornado-config-2.0.0.tgz#52bbc179ecb2385f71b4d56e060b68e7dd6fb8b4"
-  integrity sha512-7EkpWNfEm34VEOrbLnPpvd/aUJYnA1L+6/qx2fZ/AfmuJFkjSZ18Z4jvVGNY7ktKIhTu3/Tbze+9l3eNueCNIA==
+  resolved "git+https://github.com/tornadosto/tornado-config.git#5f976cf4f6045c407a4d191e6a51905955845e4e"
 
-"@tornado/tornado-oracles@1.2.2":
-  version "1.2.2"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Ftornado-oracles/-/1.2.2/tornado-oracles-1.2.2.tgz#454be0f34b27aa659b2d590dfbcd721246545a16"
-  integrity sha512-JJoUAkQLV7bVrU2YMFt9d+TB5BovrvQubg8n0V0ZGcTDv/bz2H3EWwStz6Tvl+wUAnPuNnEeS934vkOvgFtEew==
+"@tornado/tornado-oracles@git+https://github.com/tornadosto/tornado-oracles.git#284e7f534f1c047cd530c8162aaa3353419d3d34":
+  version "2.1.0"
+  resolved "git+https://github.com/tornadosto/tornado-oracles.git#284e7f534f1c047cd530c8162aaa3353419d3d34"
   dependencies:
-    "@tornado/gas-price-oracle" "^0.5.3"
-    "@tornado/tornado-config" "^2.0.0"
+    "@tornado/gas-price-oracle" "git+https://github.com/tornadosto/gas-price-oracle.git#b60003199df1e5a93eb5c01975ce2e8adfc63bdc"
+    "@tornado/tornado-config" "git+https://github.com/tornadosto/tornado-config.git#5f976cf4f6045c407a4d191e6a51905955845e4e"
     "@types/node" "^20.5.1"
     bignumber.js "^9.1.1"
     ethers "5.7"
 
-"@tornado/trees@^0.0.11":
+"@tornado/trees@git+https://github.com/tornadosto/tornado-trees.git#027d48749eaaecaec40bd743a1536b7e429517af":
   version "0.0.11"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Ftrees/-/0.0.11/trees-0.0.11.tgz#3791e5c9e5ab6b96aa7daf95f09d957f19e5f61d"
-  integrity sha512-O2wcU7qjedN9HH0U4HzJJQ8FSsVVGtfgHMdib1+UnJN3tTFPsRBALy1KKi8ZiHRYwJxQ3l2siFbDZPcR5vvGLA==
+  resolved "git+https://github.com/tornadosto/tornado-trees.git#027d48749eaaecaec40bd743a1536b7e429517af"
   dependencies:
     "@openzeppelin/contracts" "^3.4.0"
     "@openzeppelin/upgrades-core" "^1.5.1"
-    "@tornado/circomlib" "^0.0.21"
-    "@tornado/fixed-merkle-tree" "^0.5.0"
+    "@tornado/circomlib" "git+https://github.com/tornadosto/circomlib.git#18f959b72230621a0a528af49c4d8acb43135f2a"
+    "@tornado/fixed-merkle-tree" "git+https://github.com/tornadosto/fixed-merkle-tree.git#fc274ec368301859edbec9a6defdd7da86fadd7a"
     circom "0.5.42"
     circom_runtime "^0.1.12"
     dotenv "^8.2.0"
@@ -610,22 +581,20 @@
     snarkjs "^0.3.57"
     tmp-promise "^3.0.2"
 
-"@tornado/tx-manager@^0.4.9":
+"@tornado/tx-manager@git+https://github.com/tornadosto/tx-manager.git#b0962a55f606de146f55b8641c25802c5a52e5c0":
   version "0.4.9"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Ftx-manager/-/0.4.9/tx-manager-0.4.9.tgz#075add158e3c01da1b34bbcd68ba764491746ceb"
-  integrity sha512-0j6bquM/gB6JZvm2nv2y1Xo35IvsZcjQ0BMlvoH8OZYa1dzXQCiNBKSlNOIBOFMsOklUXHNE1JmQpko+rTgXOA==
+  resolved "git+https://github.com/tornadosto/tx-manager.git#b0962a55f606de146f55b8641c25802c5a52e5c0"
   dependencies:
-    "@tornado/gas-price-oracle" "^0.5.3"
+    "@tornado/gas-price-oracle" "git+https://github.com/tornadosto/gas-price-oracle.git#b60003199df1e5a93eb5c01975ce2e8adfc63bdc"
     async-mutex "^0.2.4"
     ethers "^5.4.6"
     web3-core-promievent "^1.3.0"
 
-"@tornado/websnark@^0.0.4":
+"@tornado/websnark@git+https://github.com/tornadosto/websnark.git#279fbcb2be5ebcf49f3c156fe104570d33344463":
   version "0.0.4"
-  resolved "https://git.tornado.ws/api/packages/tornado-packages/npm/%40tornado%2Fwebsnark/-/0.0.4/websnark-0.0.4.tgz#4c603259b71172225a70e3d454344fa172710970"
-  integrity sha512-dHbaS41ILPq5NyVBDW8AmUPoSKvamtkTeIhyuKKmoyOrZMAUhJ9y1B2zRcejUKfhCZkIjAgCt9bvdzdOGGswwQ==
+  resolved "git+https://github.com/tornadosto/websnark.git#279fbcb2be5ebcf49f3c156fe104570d33344463"
   dependencies:
-    "@tornado/snarkjs" "^0.1.20"
+    "@tornado/snarkjs" "git+https://github.com/tornadosto/snarkjs.git#f56b75107f09d99aa99726b054f4b170f4b8abdd"
     big-integer "1.6.42"
 
 "@types/bn.js@^4.11.3":

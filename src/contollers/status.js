@@ -4,6 +4,24 @@ const { version } = require('../../package.json')
 const { redis } = require('../modules/redis')
 const { readRelayerErrors } = require('../utils')
 
+const STATUS_DISPLAY_SYMBOLS = {
+  dai: 'DAI',
+  usdt: 'USDT',
+  usdc: 'USDC',
+  cdai: 'cDAI',
+  wbtc: 'WBTC',
+}
+
+function formatStatusInstances(netInstances) {
+  if (!netInstances) return netInstances
+  return Object.fromEntries(
+    Object.entries(netInstances).map(([key, value]) => [
+      key,
+      STATUS_DISPLAY_SYMBOLS[key] ? { ...value, symbol: STATUS_DISPLAY_SYMBOLS[key] } : value,
+    ]),
+  )
+}
+
 async function status(req, res) {
   const ethPrices = await redis.hgetall('prices')
   const health = await redis.hgetall('health')
@@ -12,7 +30,7 @@ async function status(req, res) {
 
   res.json({
     rewardAccount,
-    instances: instances[netId],
+    instances: formatStatusInstances(instances[netId]),
     netId,
     ethPrices,
     tornadoServiceFee,

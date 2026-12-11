@@ -1,6 +1,6 @@
 const fs = require('fs')
 const MerkleTree = require('@tornado/fixed-merkle-tree')
-const { TornadoFeeOracleV4, bump } = require('@tornado/tornado-oracles')
+const { TornadoFeeOracleV4 } = require('@tornado/tornado-oracles')
 const { Utils, Controller } = require('@tornado/anonymity-mining')
 
 const swapABI = require('../abis/swap.abi.json')
@@ -13,7 +13,9 @@ const {
   getInstance,
   isAddress,
   sleep,
+  fromWei,
   toBN,
+  toWei,
   toChecksumAddress,
   RelayerError,
   logRelayerError,
@@ -26,7 +28,6 @@ const {
   privateKey,
   httpRpcUrl,
   oracleRpcUrl,
-  baseFeeReserve,
   miningServiceFee,
   tornadoServiceFee,
   tornadoGoerliProxy,
@@ -45,6 +46,57 @@ let txManager
 let controller
 let swap
 let minerContract
+const MAX_WITHDRAWAL_GAS_LIMIT = 2000000
+
+function parseMaxGasPriceConfig() {
+  const raw = process.env.MAX_GAS_PRICE
+  if (raw === undefined || String(raw).trim() === '') {
+    return { gwei: '1000', wei: toBN(toWei('1000', 'gwei')), isExplicit: false }
+  }
+  const trimmed = String(raw).trim()
+  if (!/^\d+(?:\.\d{1,9})?$/.test(trimmed)) {
+    throw new RelayerError(`Invalid MAX_GAS_PRICE: ${raw}`, 1)
+  }
+  const wei = toBN(toWei(trimmed, 'gwei'))
+  if (wei.isZero()) {
+    throw new RelayerError(`Invalid MAX_GAS_PRICE: ${raw}`, 1)
+  }
+  return { gwei: trimmed, wei, isExplicit: true }
+}
+
+function getBaseFeeReserveBps() {
+  const raw = process.env.BASE_FEE_RESERVE_PERCENTAGE
+  if (raw === undefined || String(raw).trim() === '') {
+    return 2500
+  }
+  const trimmed = String(raw).trim()
+  if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) {
+    throw new RelayerError(`Invalid BASE_FEE_RESERVE_PERCENTAGE: ${raw}`, 1)
+  }
+  const [whole, frac = ''] = trimmed.split('.')
+  const bps = Number(whole) * 100 + Number(frac.padEnd(2, '0'))
+  if (!Number.isSafeInteger(bps) || bps > 1000000) {
+    throw new RelayerError(`Invalid BASE_FEE_RESERVE_PERCENTAGE: ${raw}`, 1)
+  }
+  return bps
+}
+
+function parseConfirmationsConfig() {
+  const raw = process.env.CONFIRMATIONS
+  if (raw === undefined || String(raw).trim() === '') {
+    return undefined
+  }
+  const trimmed = String(raw).trim()
+  if (!/^\d+$/.test(trimmed)) {
+    throw new RelayerError(`Invalid CONFIRMATIONS: ${raw}`, 1)
+  }
+  const parsed = Number(trimmed)
+  if (!Number.isSafeInteger(parsed)) {
+    throw new RelayerError(`Invalid CONFIRMATIONS: ${raw}`, 1)
+  }
+  return parsed
+}
+
 const feeOracle = new TornadoFeeOracleV4(netId, oracleRpcUrl)
 
 async function fetchTree() {
@@ -81,16 +133,19 @@ async function start() {
   try {
     await clearErrors()
     web3 = getWeb3()
-    const { CONFIRMATIONS, MAX_GAS_PRICE } = process.env
+    const maxGasPriceConfig = parseMaxGasPriceConfig()
+    const confirmations = parseConfirmationsConfig()
+    getBaseFeeReserveBps()
+    const txManagerConfig = {
+      THROW_ON_REVERT: false,
+      ...(confirmations !== undefined ? { CONFIRMATIONS: confirmations } : {}),
+      ...(maxGasPriceConfig.isExplicit ? { MAX_GAS_PRICE: maxGasPriceConfig.gwei } : {}),
+    }
     txManager = new TxManager({
       privateKey,
       rpcUrl: httpRpcUrl,
-      config: {
-        CONFIRMATIONS,
-        MAX_GAS_PRICE,
-        THROW_ON_REVERT: false,
-        BASE_FEE_RESERVE_PERCENTAGE: baseFeeReserve,
-      },
+      config: txManagerConfig,
+      gasPriceOracleConfig: { chainId: netId },
     })
     swap = new web3.eth.Contract(swapABI, await resolver.resolve(torn.rewardSwap.address))
     minerContract = new web3.eth.Contract(miningABI, await resolver.resolve(torn.miningV2.address))
@@ -107,24 +162,39 @@ async function start() {
   } catch (e) {
     await logRelayerError(redis, e)
     console.error('error on start worker', e.message)
+    process.exit(1)
   }
 }
 
-function checkFee({ data }) {
+function checkFee({ data }, feeCheckOptions = {}) {
   if (data.type === jobType.TORNADO_WITHDRAW) {
-    return checkTornadoFee(data)
+    return checkTornadoFee(data, feeCheckOptions)
   }
   return checkMiningFee(data)
 }
 
-async function checkTornadoFee({ args, contract }) {
+async function checkTornadoFee({ args, contract }, feeCheckOptions = {}) {
   const { currency, amount, decimals } = getInstance(contract)
   const [userProvidedFee, refund] = [args[4], args[5]]
 
   const ethPrice = await redis.hget('prices', currency)
+  if (
+    (netId === 1 || netId === 5) &&
+    currency.toLowerCase() !== 'eth' &&
+    (!ethPrice || toBN(ethPrice).isZero())
+  ) {
+    throw new RelayerError('Unable to fetch token price', 0)
+  }
+  const feeCheckTx = {}
+  if (Number.isSafeInteger(feeCheckOptions.estimatedGasLimit) && feeCheckOptions.estimatedGasLimit > 0) {
+    feeCheckTx.estimatedGasLimit = feeCheckOptions.estimatedGasLimit
+  }
+  if (feeCheckOptions.gasPriceOverride) {
+    feeCheckTx.gasPriceOverride = feeCheckOptions.gasPriceOverride
+  }
   const relayerEstimatedFee = await feeOracle.calculateWithdrawalFeeViaRelayer(
     'relayer_withdrawal_check_v4',
-    {},
+    feeCheckTx,
     tornadoServiceFee,
     currency,
     amount,
@@ -141,7 +211,7 @@ async function checkTornadoFee({ args, contract }) {
 }
 
 async function checkMiningFee({ args }) {
-  const gasPrice = await feeOracle.getGasPriceInHex()
+  const gasPrice = await feeOracle.getGasPrice()
   const ethPrice = await redis.hget('prices', 'torn')
   const isMiningReward = currentJob.data.type === jobType.MINING_REWARD
   const providedFee = isMiningReward ? toBN(args.fee) : toBN(args.extData.fee)
@@ -219,19 +289,59 @@ async function getTxObject({ data }) {
       to: contract._address,
       data: calldata,
     }
-    const [gasPrice, gasLimit] = await Promise.all([
-      feeOracle.getGasPrice('relayer_withdrawal'),
+    const [gasPriceParams, gasLimit] = await Promise.all([
+      feeOracle.getGasPriceParams(),
       feeOracle.getGasLimit(incompleteTx, 'relayer_withdrawal'),
     ])
+    const { wei: maxGasPriceWei } = parseMaxGasPriceConfig()
+    const txGasFields = { gasLimit }
+    let quoteGasPrice = null
+    if (netId === 1 && gasPriceParams.maxFeePerGas && gasPriceParams.maxPriorityFeePerGas) {
+      const priority = toBN(gasPriceParams.maxPriorityFeePerGas)
+      const rawMaxFee = toBN(gasPriceParams.maxFeePerGas)
+      const baseFee = rawMaxFee.gt(priority) ? rawMaxFee.sub(priority) : toBN(0)
+      if (baseFee.gt(maxGasPriceWei)) {
+        throw new RelayerError(
+          `Current base fee ${fromWei(baseFee, 'gwei')} gwei exceeds MAX_GAS_PRICE ${fromWei(
+            maxGasPriceWei,
+            'gwei',
+          )} gwei`,
+          0,
+        )
+      }
+      const reserveBps = getBaseFeeReserveBps()
+      const bufferedMaxFee = baseFee
+        .muln(10000 + reserveBps)
+        .divn(10000)
+        .add(priority)
+      const cappedMaxFee = bufferedMaxFee.gt(maxGasPriceWei) ? maxGasPriceWei : bufferedMaxFee
+      const cappedPriority = priority.gt(cappedMaxFee) ? cappedMaxFee : priority
+      const cappedQuote = rawMaxFee.gt(maxGasPriceWei) ? maxGasPriceWei : rawMaxFee
+      txGasFields.type = 2
+      txGasFields.maxFeePerGas = '0x' + cappedMaxFee.toString(16)
+      txGasFields.maxPriorityFeePerGas = '0x' + cappedPriority.toString(16)
+      quoteGasPrice = cappedQuote.gtn(0) ? '0x' + cappedQuote.toString(16) : null
+    } else if (gasPriceParams.gasPrice || gasPriceParams.maxFeePerGas) {
+      const legacyPrice = toBN(gasPriceParams.gasPrice || gasPriceParams.maxFeePerGas)
+      const cappedLegacy = legacyPrice.gt(maxGasPriceWei) ? maxGasPriceWei : legacyPrice
+      txGasFields.gasPrice = '0x' + cappedLegacy.toString(16)
+      quoteGasPrice = cappedLegacy.gtn(0) ? '0x' + cappedLegacy.toString(16) : null
+    }
 
-    return Object.assign({ gasLimit, gasPrice }, incompleteTx)
+    return {
+      tx: Object.assign(txGasFields, incompleteTx),
+      quoteGasPrice,
+    }
   } else {
     const method = data.type === jobType.MINING_REWARD ? 'reward' : 'withdraw'
     const calldata = minerContract.methods[method](data.proof, data.args).encodeABI()
     return {
-      to: minerContract._address,
-      data: calldata,
-      gasLimit: gasLimits[data.type],
+      tx: {
+        to: minerContract._address,
+        data: calldata,
+        gasLimit: gasLimits[data.type],
+      },
+      quoteGasPrice: null,
     }
   }
 }
@@ -268,17 +378,56 @@ async function processJob(job) {
 
 async function checkRevert(tx) {
   try {
-    await web3.eth.estimateGas(Object.assign({ from: rewardAccount }, tx))
+    const txToEstimate = {
+      from: (txManager && txManager.address) || rewardAccount,
+      to: tx.to,
+      data: tx.data,
+    }
+    if (tx.value !== undefined) {
+      txToEstimate.value = tx.value
+    }
+    return await web3.eth.estimateGas(txToEstimate)
   } catch (e) {
+    console.error('checkRevert estimateGas failed:', e.message)
     throw new Error('Estimation error: transaction will possibly be reverted')
   }
 }
 
 async function submitTx(job, retry = 0) {
   await checkRecipient(job)
-  await checkFee(job)
-  const tx = await getTxObject(job)
-  await checkRevert(tx)
+  let tx
+  let withdrawalQuoteGasPrice = null
+  if (job.data.type === jobType.TORNADO_WITHDRAW) {
+    const prepared = await getTxObject(job)
+    tx = prepared.tx
+    withdrawalQuoteGasPrice = prepared.quoteGasPrice
+    await checkFee(
+      job,
+      netId === 1 && withdrawalQuoteGasPrice ? { gasPriceOverride: withdrawalQuoteGasPrice } : {},
+    )
+  } else {
+    await checkFee(job)
+    const prepared = await getTxObject(job)
+    tx = prepared.tx
+  }
+  const estimatedGas = await checkRevert(tx)
+  if (job.data.type === jobType.TORNADO_WITHDRAW && netId === 1) {
+    if (estimatedGas > MAX_WITHDRAWAL_GAS_LIMIT) {
+      throw new RelayerError(`Estimated gas ${estimatedGas} exceeds max ${MAX_WITHDRAWAL_GAS_LIMIT}`, 0)
+    }
+    const baseCheckGas = await feeOracle.getGasLimit({}, 'relayer_withdrawal_check_v4')
+    if (Math.floor((estimatedGas * 75) / 100) > baseCheckGas) {
+      await checkTornadoFee(job.data, {
+        estimatedGasLimit: estimatedGas,
+        gasPriceOverride: withdrawalQuoteGasPrice,
+      })
+    }
+    const targetGasLimit = Math.min(
+      Math.max(Math.ceil(estimatedGas * 1.2), tx.gasLimit || 1000000),
+      MAX_WITHDRAWAL_GAS_LIMIT,
+    )
+    tx.gasLimit = targetGasLimit
+  }
   currentTx = await txManager.createTx(tx)
 
   if (job.data.type !== jobType.TORNADO_WITHDRAW) {
